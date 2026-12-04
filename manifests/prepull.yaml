@@ -1,0 +1,33 @@
+# Pulls the agent image onto every lab node so cold starts measure a cached image.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: prepull-runc-kata, namespace: "${NS}"}
+spec:
+  selector: {matchLabels: {app: prepull, pool: runc-kata}}
+  template:
+    metadata: {labels: {app: prepull, pool: runc-kata}}
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions: [{key: lab-runtime, operator: In, values: [runc, kata]}]
+      tolerations:
+      - {key: lab-runtime, operator: Exists, effect: NoSchedule}
+      containers:
+      - {name: pull, image: "${IMG}/toy-agent:v1", command: ["sleep", "infinity"],
+         resources: {requests: {cpu: 10m, memory: 16Mi}}}
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: prepull-gvisor, namespace: "${NS}"}
+spec:
+  selector: {matchLabels: {app: prepull, pool: gvisor}}
+  template:
+    metadata: {labels: {app: prepull, pool: gvisor}}
+    spec:
+      runtimeClassName: gvisor
+      nodeSelector: {lab-runtime: gvisor}
+      containers:
+      - {name: pull, image: "${IMG}/toy-agent:v1", command: ["sleep", "infinity"],
+         resources: {requests: {cpu: 10m, memory: 16Mi}}}

@@ -1,0 +1,24 @@
+# The stub MCP server is an ordinary stateless service, so it runs as a plain Deployment.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: mcp-stub, namespace: "${NS}"}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: mcp-stub}}
+  template:
+    metadata: {labels: {app: mcp-stub}}
+    spec:
+      nodeSelector: {cloud.google.com/gke-nodepool: default-pool}
+      containers:
+      - name: stub
+        image: ${IMG}/mcp-stub:v1
+        ports: [{containerPort: 8080}]
+        readinessProbe: {httpGet: {path: /healthz, port: 8080}, periodSeconds: 2}
+        resources: {requests: {cpu: 500m, memory: 256Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: mcp-stub, namespace: "${NS}"}
+spec:
+  selector: {app: mcp-stub}
+  ports: [{port: 8080, targetPort: 8080}]

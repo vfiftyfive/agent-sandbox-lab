@@ -1,0 +1,29 @@
+# envsubst before applying (infra/05-snapshot-storage.sh does it)
+apiVersion: podsnapshot.gke.io/v1
+kind: PodSnapshotStorageConfig
+metadata:
+  name: lab-pssc-gcs
+spec:
+  snapshotStorageConfig:
+    gcs:
+      bucket: "${SNAPSHOTS_BUCKET_NAME}"
+      path: "${SNAPSHOT_FOLDER}"
+---
+apiVersion: podsnapshot.gke.io/v1
+kind: PodSnapshotPolicy
+metadata:
+  name: lab-psp
+  namespace: ${NS}
+spec:
+  storageConfigName: lab-pssc-gcs
+  selector:
+    matchLabels:
+      app: agent-sandbox-workload
+  triggerConfig:
+    type: manual
+    postCheckpoint: resume
+  # One snapshot group per sandbox: each sandbox only ever restores its own snapshots.
+  snapshotGroupingRules:
+    groupByLabelValue:
+      labels:
+      - agents.x-k8s.io/sandbox-name-hash
