@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: prepull-toy-agent, namespace: agents}
+spec:
+  selector: {matchLabels: {app: prepull-toy-agent}}
+  template:
+    metadata: {labels: {app: prepull-toy-agent}}
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions: [{key: lab-runtime, operator: Exists}]
+      tolerations:
+      - {key: lab-runtime, operator: Equal, value: runc, effect: NoSchedule}
+      - {key: lab-runtime, operator: Equal, value: kata, effect: NoSchedule}
+      - {key: sandbox.gke.io/runtime, operator: Exists, effect: NoSchedule}
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: prepull
+        image: ${IMG}/toy-agent:v1
+        command: ["sleep", "infinity"]
+        resources: {requests: {cpu: 10m, memory: 16Mi}}

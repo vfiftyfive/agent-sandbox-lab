@@ -1,5 +1,9 @@
 env.sh
+.tools/
+.kube/
+state/
 results/
+logs/
 __pycache__/
 *.pyc
 .DS_Store
