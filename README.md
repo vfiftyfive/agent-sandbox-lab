@@ -1,6 +1,6 @@
 # agent-sandbox-lab
 
-The lab behind my post *AI Agent Sandboxes on Kubernetes: The Wake-Up Is the Scaling Event* (link once it's live). It runs the same toy agent under runc, gVisor and Kata on one GKE cluster, then puts it to sleep and wakes it up again to see what survives and how long it takes.
+The lab behind my post *AI Agent Sandboxes on Kubernetes*. It runs the same toy agent under runc, gVisor and Kata on one GKE cluster, then puts it to sleep and wakes it up again to see what survives and how long it takes.
 
 ## What you need
 
