@@ -37,7 +37,7 @@ Every test writes CSVs to `results/`. The full run takes a few hours because of 
 - `tools/render.py`: builds every template, sandbox, pool and claim from the same pod spec, so all tests run the same pod
 - `tests/` and `analysis/`: the measurements
 
-## Things that might bite you
+## Gotchas
 
 - GKE Pod snapshots only work with gVisor. Kata gets its own test so you can see what happens there.
 - A SandboxClaim always needs a warm pool, so the cold start test creates plain Sandbox objects.
